@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% import '_icons.html' as icon %}
+{% block title %}Dashboard - SmartStudy AI{% endblock %}
+{% block content %}
+<div class="hero">
+  <div class="hero-text">
+    <span class="eyebrow">Today's Entry</span>
+    <h1>Hi, {{ user.name }} {{ icon.wave() }}</h1>
+    <p class="quote">{{ icon.bulb() }} "{{ quote }}"</p>
+  </div>
+  {{ icon.grade_stamp(progress, label='Task Progress') }}
+</div>
+
+<div class="grid grid-2">
+  <div class="card stat-card">
+    <div class="stat-num">{{ pending_tasks }}</div>
+    <div class="stat-label">Pending Tasks (of {{ total_tasks }})</div>
+  </div>
+
+  <div class="card stat-card">
+    <div class="stat-num">{{ plan_today|length }}</div>
+    <div class="stat-label">Study Slots Today</div>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>{{ icon.calendar() }} Today's Plan</h2>
+    {% if plan_today %}
+      <ul class="simple-list">
+        {% for p in plan_today %}
+          <li>{{ p.start_time }} — {{ p.subject_name }} ({{ p.duration_minutes }} min) {% if p.is_done %}{{ icon.check(cls="icon icon-sm icon-done") }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty-state">Nothing on the clock yet — <a href="{{ url_for('planner') }}">block out a study slot</a>.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>{{ icon.warning() }} Weak Subjects</h2>
+    {% if weak_subjects %}
+      <ul class="simple-list">
+        {% for w in weak_subjects %}
+          <li>{{ w.subject.name }} — score {{ w.score }}/100 (completion {{ w.completion_rate }}%)</li>
+        {% endfor %}
+      </ul>
+      <a href="{{ url_for('analytics') }}">View full analytics {{ icon.arrow_right(cls="icon icon-sm") }}</a>
+    {% else %}
+      <p class="empty-state">Add subjects and log a few tasks — weak areas will surface here automatically.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>{{ icon.target() }} Today's Tasks</h2>
+  {% if tasks_today %}
+    <ul class="simple-list">
+      {% for t in tasks_today %}
+        <li>
+          <form method="POST" action="{{ url_for('toggle_task', task_id=t.id) }}" class="inline-form">
+            <button type="submit" class="check-btn">{{ icon.checkbox_checked(cls="icon icon-done") if t.is_done else icon.checkbox_empty() }}</button>
+          </form>
+          <span class="{{ 'done-text' if t.is_done }}">{{ t.title }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty-state">Nothing due today. <a href="{{ url_for('tasks') }}">Add a task</a> to get moving.</p>
+  {% endif %}
+</div>
+{% endblock %}

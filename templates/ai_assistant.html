@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% import '_icons.html' as icon %}
+{% block title %}AI Assistant - SmartStudy AI{% endblock %}
+{% block content %}
+<div class="page-header">
+  <span class="eyebrow">Study Counsel</span>
+  <h1>{{ icon.bot() }} AI Study Assistant</h1>
+  <p class="page-subtitle">Ask about a subject, an exam, or a plan — answers stay grounded in what's already in your ledger.</p>
+</div>
+
+{% if not ai_enabled %}
+  <p class="empty-state">{{ icon.gear(cls="icon icon-sm") }} Running in fallback mode (no GROK_API_KEY set). Set the environment variable to enable full AI answers — smart fallback advice still works below.</p>
+{% endif %}
+
+{% if weak_subjects %}
+<div class="card">
+  <h2>{{ icon.bulb() }} Quick Recommendation</h2>
+  <p>Focus more on: <strong>{% for w in weak_subjects %}{{ w.subject.name }}{% if not loop.last %}, {% endif %}{% endfor %}</strong></p>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Ask the Assistant</h2>
+  <form method="POST">
+    <textarea name="question" rows="3" placeholder="e.g. How should I prepare for my Physics exam next week?" required>{{ question or '' }}</textarea>
+    <button type="submit" class="btn btn-primary">Ask</button>
+  </form>
+
+  {% if reply %}
+    <div class="ai-reply">
+      <strong>SmartStudy AI:</strong>
+      <p>{{ reply }}</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

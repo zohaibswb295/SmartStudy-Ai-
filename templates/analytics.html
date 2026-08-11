@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% import '_icons.html' as icon %}
+{% block title %}Analytics - SmartStudy AI{% endblock %}
+{% block content %}
+<div class="hero">
+  <div class="hero-text">
+    <span class="eyebrow">Performance Review</span>
+    <h1>{{ icon.chart() }} Progress Analytics</h1>
+    <p class="page-subtitle">Your weakest subjects surface first below — that's where the next study session should go.</p>
+  </div>
+  {{ icon.grade_stamp(overall_progress, label='Overall Progress') }}
+</div>
+
+<div class="card stat-card">
+  <div class="stat-num">{{ done_tasks }}/{{ total_tasks }}</div>
+  <div class="stat-label">Tasks Completed</div>
+</div>
+
+<div class="card">
+  <h2>Subject-wise Breakdown (weakest first)</h2>
+  {% if weak_subjects %}
+    <table class="data-table">
+      <tr><th>Subject</th><th>Task Completion</th><th>Self Confidence</th><th>Score</th></tr>
+      {% for w in weak_subjects %}
+        <tr class="{{ 'weak-row' if loop.index <= 2 }}">
+          <td>{{ w.subject.name }}</td>
+          <td class="num">{{ w.completion_rate }}%</td>
+          <td class="num">{{ w.confidence }}/5</td>
+          <td>
+            <div class="progress-bar small"><div class="progress-fill" style="width:{{ w.score }}%"></div></div>
+            <span class="num">{{ w.score }}/100</span>
+          </td>
+        </tr>
+      {% endfor %}
+    </table>
+    <p class="empty-state">Rows marked in red are your current weak areas — visit the AI Assistant for a focused study plan.</p>
+  {% else %}
+    <p class="empty-state">Add subjects and log some tasks to see your analytics take shape.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% import '_icons.html' as icon %}
+{% block title %}Admin - SmartStudy AI{% endblock %}
+{% block content %}
+<div class="page-header">
+  <span class="eyebrow">Registrar</span>
+  <h1>{{ icon.gear() }} Admin Panel</h1>
+  <p class="page-subtitle">Full visibility across every account — use it to keep the ledger accurate, not to browse.</p>
+</div>
+
+<div class="grid">
+  <div class="card stat-card">
+    <div class="stat-num">{{ stats.total_users }}</div>
+    <div class="stat-label">Users</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-num">{{ stats.total_subjects }}</div>
+    <div class="stat-label">Subjects</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-num">{{ stats.total_tasks }}</div>
+    <div class="stat-label">Tasks</div>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card stat-card">
+    <div class="stat-num">{{ stats.total_notes }}</div>
+    <div class="stat-label">Notes</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-num">{{ stats.total_plans }}</div>
+    <div class="stat-label">Planner Slots</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>All Users</h2>
+  {% if users %}
+    <table class="data-table">
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Joined</th>
+        <th></th>
+      </tr>
+      {% for u in users %}
+        <tr>
+          <td><a href="{{ url_for('admin_view_user', user_id=u.id) }}">{{ u.name }}</a></td>
+          <td>{{ u.email }}</td>
+          <td><span class="role-badge {{ 'role-badge-admin' if u.is_admin }}">{{ 'Admin' if u.is_admin else 'User' }}</span></td>
+          <td>{{ u.created_at.strftime('%d %b %Y') if u.created_at else '-' }}</td>
+          <td>
+            {% if u.id != admin.id %}
+            <form method="POST" action="{{ url_for('admin_toggle_admin', user_id=u.id) }}" class="inline-form">
+              <button type="submit" class="btn btn-sm {{ 'btn-danger' if u.is_admin else 'btn-primary' }}">
+                {{ 'Remove Admin' if u.is_admin else 'Make Admin' }}
+              </button>
+            </form>
+            <form method="POST" action="{{ url_for('admin_delete_user', user_id=u.id) }}" class="inline-form"
+                  onsubmit="return confirm('Delete {{ u.name }} and all their data?');">
+              <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+            </form>
+            {% else %}
+              <span class="empty-state">(you)</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p class="empty-state">No users on the roster yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

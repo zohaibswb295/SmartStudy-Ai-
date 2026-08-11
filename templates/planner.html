@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% import '_icons.html' as icon %}
+{% block title %}Study Planner - SmartStudy AI{% endblock %}
+{% block content %}
+<div class="page-header">
+  <span class="eyebrow">Schedule</span>
+  <h1>{{ icon.calendar() }} Daily Study Planner</h1>
+  <p class="page-subtitle">Block real time for real subjects — twenty focused minutes logged here beats an hour of vague intentions.</p>
+</div>
+
+<form method="GET" class="inline-form-row">
+  <label>Date:</label>
+  <input type="date" name="date" value="{{ selected_date }}" onchange="this.form.submit()">
+</form>
+
+<div class="card">
+  <h2>Add a Study Slot</h2>
+  <form method="POST" class="inline-form-row">
+    <input type="hidden" name="plan_date" value="{{ selected_date }}">
+    <input type="text" name="subject_name" placeholder="Subject / topic" required>
+    <input type="time" name="start_time" required>
+    <input type="number" name="duration_minutes" value="30" min="5" step="5"> min
+    <button type="submit" class="btn btn-primary">Add to Plan</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Plan for {{ selected_date }}</h2>
+  {% if plans %}
+    <ul class="simple-list">
+      {% for p in plans %}
+        <li>
+          <form method="POST" action="{{ url_for('toggle_plan', plan_id=p.id) }}" class="inline-form">
+            <button type="submit" class="check-btn">{{ icon.checkbox_checked(cls="icon icon-done") if p.is_done else icon.checkbox_empty() }}</button>
+          </form>
+          <span class="{{ 'done-text' if p.is_done }}">{{ p.start_time }} — {{ p.subject_name }} ({{ p.duration_minutes }} min)</span>
+          <form method="POST" action="{{ url_for('delete_plan', plan_id=p.id) }}" class="inline-form">
+            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty-state">Nothing blocked in for this date yet — add a slot above.</p>
+  {% endif %}
+</div>
+{% endblock %}

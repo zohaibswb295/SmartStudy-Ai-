@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% import '_icons.html' as icon %}
+{% block title %}{{ target.name }} - Admin{% endblock %}
+{% block content %}
+<a href="{{ url_for('admin_dashboard') }}" class="back-link">{{ icon.arrow_right(cls="icon icon-sm icon-flip") }} Back to Admin Panel</a>
+
+<div class="page-header">
+  <span class="eyebrow">Student Record</span>
+  <h1>{{ icon.gear() }} {{ target.name }}</h1>
+  <p class="page-subtitle">{{ target.email }} &middot; <span class="role-badge {{ 'role-badge-admin' if target.is_admin }}">{{ 'Admin' if target.is_admin else 'User' }}</span></p>
+</div>
+
+<div class="card">
+  <h2>{{ icon.books() }} Subjects ({{ subjects|length }})</h2>
+  {% if subjects %}
+    <table class="data-table">
+      <tr><th>Subject</th><th>Confidence</th><th>Tasks</th></tr>
+      {% for s in subjects %}
+        <tr><td>{{ s.name }}</td><td class="num">{{ s.confidence }}/5</td><td class="num">{{ s.tasks|length }}</td></tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p class="empty-state">No subjects added.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>{{ icon.target() }} Tasks & Goals ({{ tasks|length }})</h2>
+  {% if tasks %}
+    <table class="data-table">
+      <tr><th>Title</th><th>Type</th><th>Due</th><th>Status</th></tr>
+      {% for t in tasks %}
+        <tr>
+          <td>{{ t.title }}</td>
+          <td>{{ 'Goal' if t.is_goal else 'Task' }}</td>
+          <td>{{ t.due_date.strftime('%d %b %Y') if t.due_date else '-' }}</td>
+          <td><span class="role-badge {{ 'role-badge-success' if t.is_done }}">{{ 'Done' if t.is_done else 'Pending' }}</span></td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p class="empty-state">No tasks added.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>{{ icon.note() }} Notes ({{ notes|length }})</h2>
+  {% if notes %}
+    <ul class="simple-list">
+      {% for n in notes %}
+        <li><strong>{{ n.title }}</strong> &mdash; {{ n.created_at.strftime('%d %b %Y') if n.created_at else '' }}</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty-state">No notes added.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>{{ icon.calendar() }} Planner Slots ({{ plans|length }})</h2>
+  {% if plans %}
+    <table class="data-table">
+      <tr><th>Date</th><th>Subject</th><th>Time</th><th>Duration</th><th>Status</th></tr>
+      {% for p in plans %}
+        <tr>
+          <td>{{ p.plan_date.strftime('%d %b %Y') if p.plan_date else '-' }}</td>
+          <td>{{ p.subject_name }}</td>
+          <td>{{ p.start_time }}</td>
+          <td>{{ p.duration_minutes }} min</td>
+          <td><span class="role-badge {{ 'role-badge-success' if p.is_done }}">{{ 'Done' if p.is_done else 'Pending' }}</span></td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p class="empty-state">No planner slots added.</p>
+  {% endif %}
+</div>
+{% endblock %}
