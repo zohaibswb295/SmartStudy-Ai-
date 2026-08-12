@@ -9,7 +9,7 @@
 </div>
 
 {% if not ai_enabled %}
-  <p class="empty-state">{{ icon.gear(cls="icon icon-sm") }} Running in fallback mode (no GROK_API_KEY set). Set the environment variable to enable full AI answers — smart fallback advice still works below.</p>
+  <p class="empty-state">{{ icon.gear(cls="icon icon-sm") }} Running in fallback mode (no GROQ_API_KEY set). Set the environment variable to enable full AI answers — smart fallback advice still works below.</p>
 {% endif %}
 
 {% if weak_subjects %}

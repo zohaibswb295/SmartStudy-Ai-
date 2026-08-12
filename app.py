@@ -15,15 +15,15 @@ from werkzeug.security import generate_password_hash, check_password_hash
 # ===========================================================
 load_dotenv()
 
-# 1) Grok (xAI) API key — .env file mein GROK_API_KEY=... likhein.
-#    xAI console se milti hai: https://console.x.ai
+# 1) Groq API key — .env file mein GROQ_API_KEY=... likhein.
+#    Groq console se milti hai: https://console.groq.com/keys
 #    Khali chodne par app fallback (built-in) assistant use karega.
-GROK_API_KEY = os.environ.get("GROK_API_KEY", "")
+GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
 
-# Grok base URL aur model — inhe change karne ki zarurat nahi,
-# xAI ka API OpenAI SDK ke sath hi compatible hai (same client library).
-GROK_BASE_URL = os.environ.get("GROK_BASE_URL", "https://api.x.ai/v1")
-GROK_MODEL = os.environ.get("GROK_MODEL", "grok-4-fast")
+# Groq base URL aur model — inhe change karne ki zarurat nahi,
+# Groq ka API OpenAI SDK ke sath hi compatible hai (same client library).
+GROQ_BASE_URL = os.environ.get("GROQ_BASE_URL", "https://api.groq.com/openai/v1")
+GROQ_MODEL = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")
 
 # 2) XAMPP MySQL settings — XAMPP ka default yehi hota hai:
 #    host = localhost, user = root, password = "" (khali), port = 3306
@@ -184,15 +184,15 @@ def compute_weak_subjects(user):
 
 def ai_reply(message, weak_subjects):
     """
-    Calls Grok (xAI) if a key is configured, otherwise returns a rule-based
+    Calls Groq if a key is configured, otherwise returns a rule-based
     fallback answer so the assistant still works without any API key.
-    Grok's API is OpenAI-compatible, so we reuse the `openai` Python
-    package but point it at xAI's base_url.
+    Groq's API is OpenAI-compatible, so we reuse the `openai` Python
+    package but point it at Groq's base_url.
     """
-    if GROK_API_KEY:
+    if GROQ_API_KEY:
         try:
             from openai import OpenAI
-            client = OpenAI(api_key=GROK_API_KEY, base_url=GROK_BASE_URL)
+            client = OpenAI(api_key=GROQ_API_KEY, base_url=GROQ_BASE_URL)
             weak_names = ", ".join(w['subject'].name for w in weak_subjects[:3]) or "none yet"
             system_prompt = (
                 "You are SmartStudy AI, a friendly study assistant for a student. "
@@ -200,7 +200,7 @@ def ai_reply(message, weak_subjects):
                 "Give short, practical, encouraging study advice."
             )
             resp = client.chat.completions.create(
-                model=GROK_MODEL,
+                model=GROQ_MODEL,
                 messages=[
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": message},
@@ -209,8 +209,7 @@ def ai_reply(message, weak_subjects):
             )
             return resp.choices[0].message.content
         except Exception as e:
-            print(f"[GROK ERROR] {type(e).__name__}: {e}")  # TEMP DEBUG — terminal mein asal wajah dikhayega
-            return f"(AI service error: {type(e).__name__}: {e}) {fallback_ai_reply(message, weak_subjects)}"
+            return f"(AI service error, showing fallback answer) {fallback_ai_reply(message, weak_subjects)}"
     return fallback_ai_reply(message, weak_subjects)
 
 
@@ -531,7 +530,7 @@ def ai_assistant():
         reply=reply,
         question=question,
         weak_subjects=weak_subjects[:3],
-        ai_enabled=bool(GROK_API_KEY),
+        ai_enabled=bool(GROQ_API_KEY),
     )
 
 
